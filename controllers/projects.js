@@ -83,9 +83,17 @@ router.put("/:id", validateJWT, (req, res) => {
 })
 
 //DELETE A PROJECT
-router.delete("/:id", validateJWT, (req, res) => {
-    Project.findByIdAndDelete(req.params.id).then(res.status(303).json({'Message': 'Project is deleted'}))
-})
+router.delete("/:id", validateJWT, async (req, res) => {
+  try {
+    const project = await Project.findByIdAndDelete(req.params.id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    res.status(200).json({ message: "Project is deleted" });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 
 //EXPORTS
 module.exports = router;
